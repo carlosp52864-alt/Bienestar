@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Herramienta de Bienestar y Productividad</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f7fbff;
+      --card: #ffffff;
+      --accent: #4CAF50;
+      --accent-2: #3F51B5;
+      --accent-3: #FFB300;
+      --text: #2d3748;
+      --muted: #718096;
+      --shadow: 0 8px 24px rgba(0,0,0,0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #eef7ff 0%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    header {
+      background: radial-gradient(circle at 20% 20%, #b2dfdb 0%, #81C784 40%, #4CAF50 100%);
+      color: #fff;
+      padding: 48px 24px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 8px; font-size: 2.2rem; letter-spacing: 0.5px; }
+    header p { margin: 0; opacity: 0.95; }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      padding: 16px;
+      background: #e6f4ea;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: saturate(1.2) blur(6px);
+    }
+    nav a {
+      text-decoration: none;
+      color: #1b5e20;
+      background: #ffffff;
+      padding: 10px 14px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      font-weight: 600;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    nav a:hover { transform: translateY(-1px); background: #f9fff9; }
+
+    .container {
+      max-width: 1080px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    section {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      padding: 20px;
+    }
+    section h2 { margin: 0 0 12px; color: #2c3e50; font-size: 1.5rem; }
+    section p.lead { color: var(--muted); margin-top: 8px; }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+    @media (min-width: 700px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(76,175,80,0.25); }
+    .btn.secondary { background: var(--accent-2); }
+    .btn.warning { background: var(--accent-3); color: #1a1a1a; }
+
+    input[type="text"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #d8e1ea;
+      background: #fdfdfd;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    textarea { min-height: 96px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .row > div { flex: 1; min-width: 220px; }
+
+    .tag {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .tag.green { background: #e6f4ea; color: #1b5e20; }
+    .tag.blue { background: #e8eaf6; color: #1a237e; }
+    .tag.gold { background: #fff3cd; color: #7a5b00; }
+
+    /* Hero imágenes */
+    .hero {
+      display: grid;
+      gap: 16px;
+    }
+    @media (min-width: 900px) {
+      .hero { grid-template-columns: 1.2fr 0.8fr; }
+    }
+    .hero img {
+      width: 100%;
+      height: 320px;
+      object-fit: cover;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* Bloques motivacionales */
+    .affirmation {
+      background: #E3F2FD;
+      border-left: 6px solid #2196F3;
+      padding: 16px;
+      border-radius: 12px;
+    }
+    .tips {
+      background: #FFFDE7;
+      border-left: 6px solid #FFB300;
+      padding: 16px;
+      border-radius: 12px;
+    }
+    .micro-habits {
+      background: #F1F8E9;
+      border-left: 6px solid #8BC34A;
+      padding: 16px;
+      border-radius: 12px;
+    }
+
+    /* Carrusel simple */
+    .carousel {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      height: 260px;
+    }
+    .carousel img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.8s ease-in-out;
+    }
+    .carousel img.active { opacity: 1; }
+    .carousel .overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,0.55));
+      color: #fff;
+      padding: 18px;
+      font-weight: 600;
+    }
+
+    /* Resaltado encuestas */
+    .survey {
+      border: 1px dashed #cfe3ff;
+      padding: 16px;
+      border-radius: 12px;
+      background: #f7fbff;
+    }
+    .survey .question {
+      margin: 10px 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #e8eef7;
+    }
+
+    /* Breathing */
+    .breath {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .breath .circle {
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #e8f5e9 35%, #c8e6c9 100%);
+      box-shadow: var(--shadow);
+      animation: breathe 6s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0% { transform: scale(0.92); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(0.92); }
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 16px 48px;
+    }
+
+    /* Accesibilidad visual */
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); border: 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Bienestar y productividad</h1>
+    <p>Encuestas de satisfacción · Recordatorios personales · Mensajes motivacionales</p>
+  </header>
+
+  <nav aria-label="Navegación principal">
+    <a href="#bienvenida">Inicio</a>
+    <a href="#encuestas">Encuestas</a>
+    <a href="#recordatorios">Recordatorios</a>
+    <a href="#motivacion">Motivación</a>
+    <a href="#recursos">Tips y recursos</a>
+  </nav>
+
+  <div class="container">
+    <!-- Bienvenida y hero -->
+    <section id="bienvenida">
+      <h2>Bienvenida</h2>
+      <p class="lead">Este espacio es ligero, opcional y pensado para acompañarte sin invadir. Puedes participar en encuestas breves, anotar recordatorios útiles y recibir motivación diaria con imágenes y consejos prácticos.</p>
+      <div class="hero">
+        <img src="https://picsum.photos/900/600?random=10" alt="Paisaje inspirador con luz de amanecer" />
+        <div class="card">
+          <span class="tag green">Amigable</span>
+          <span class="tag blue">Ligero</span>
+          <span class="tag gold">Opcional</span>
+          <p style="margin-top:10px">La herramienta no muestra resultados ni estadísticas. Tu interacción es personal: enfocada en bienestar, satisfacciones y hábitos que suman.</p>
+          <button class="btn secondary" onclick="scrollToId('motivacion')">Ver mensajes motivacionales</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Encuestas de satisfacción (sin revisión de respuestas) -->
+    <section id="encuestas">
+      <h2>Encuestas de satisfacción</h2>
+      <p class="lead">Tu opinión nos ayuda a diseñar entornos más humanos y productivos. Las preguntas son breves y opcionales.</p>
+
+      <div class="grid grid-2">
+        <!-- Encuesta 1 -->
+        <div class="survey">
+          <h3>Clima laboral y bienestar</h3>
+          <form onsubmit="return encuestaGracias(event)">
+            <div class="question">
+              <label>¿Cómo describirías tu satisfacción general hoy?</label>
+              <div class="row">
+                <label><input type="radio" name="sat1" /> Muy satisfecho</label>
+                <label><input type="radio" name="sat1" /> Satisfecho</label>
+                <label><input type="radio" name="sat1" /> Neutral</label>
+                <label><input type="radio" name="sat1" /> Insatisfecho</label>
+              </div>
+            </div>
+            <div class="question">
+              <label>¿Te sentiste apoyado por tu equipo?</label>
+              <div class="row">
+                <label><input type="radio" name="sat2" /> Sí, totalmente</label>
+                <label><input type="radio" name="sat2" /> En buena medida</label>
+                <label><input type="radio" name="sat2" /> Parcialmente</label>
+                <label><input type="radio" name="sat2" /> Poco o nada</label>
+              </div>
+            </div>
+            <div class="question">
+              <label>Comentarios opcionales</label>
+              <textarea placeholder="Comparte lo que te hizo sentir bien o lo que quisieras mejorar (opcional)"></textarea>
+            </div>
+            <button class="btn">Enviar</button>
+            <p class="sr-only">Nota: no se muestran respuestas ni estadísticas.</p>
+          </form>
+        </div>
+
+        <!-- Encuesta 2 -->
+        <div class="survey">
+          <h3>Satisfacción con tareas y recursos</h3>
+          <form onsubmit="return encuestaGracias(event)">
+            <div class="question">
+              <label>¿Qué tan claro fue tu objetivo principal del día?</label>
+              <div class="row">
+                <label><input type="radio" name="claridad" /> Muy claro</label>
+                <label><input type="radio" name="claridad" /> Claro</label>
+                <label><input type="radio" name="claridad" /> Poco claro</label>
+                <label><input type="radio" name="claridad" /> Confuso</label>
+              </div>
+            </div>
+            <div class="question">
+              <label>¿Contaste con los recursos necesarios?</label>
+              <div class="row">
+                <label><input type="radio" name="recursos" /> Sí, todos</label>
+                <label><input type="radio" name="recursos" /> La mayoría</label>
+                <label><input type="radio" name="recursos" /> Algunos</label>
+                <label><input type="radio" name="recursos" /> Pocos</label>
+              </div>
+            </div>
+            <div class="question">
+              <label>Espacio para sugerencias</label>
+              <textarea placeholder="¿Qué facilitaría tu trabajo diario? (opcional)"></textarea>
+            </div>
+            <button class="btn">Enviar</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Encuesta 3 breve -->
+      <div class="survey" style="margin-top:16px">
+        <h3>Mini encuesta de satisfacción</h3>
+        <form onsubmit="return encuestaGracias(event)">
+          <div class="row">
+            <div class="question" style="flex:1">
+              <label>Ritmo de trabajo</label>
+              <select>
+                <option>Óptimo</option>
+                <option>Intenso</option>
+                <option>Moderado</option>
+                <option>Lento</option>
+              </select>
+            </div>
+            <div class="question" style="flex:1">
+              <label>Ambiente</label>
+              <select>
+                <option>Muy agradable</option>
+                <option>Agradable</option>
+                <option>Neutro</option>
+                <option>Mejorable</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn">Enviar</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Recordatorios personales -->
+    <section id="recordatorios">
+      <h2>Recordatorios personales</h2>
+      <p class="lead">Organiza tus ideas, tareas y pequeñas acciones que impulsan tu día. Se guardan en tu navegador de forma local.</p>
+
+      <div class="card">
+        <form id="recordatorioForm">
+          <div class="row">
+            <div>
+              <label>Título</label>
+              <input type="text" id="rec-title" placeholder="Ej. Llamar a cliente, preparar informe" />
+            </div>
+            <div>
+              <label>Categoría</label>
+              <select id="rec-cat">
+                <option>Comunicación</option>
+                <option>Operativo</option>
+                <option>Personal</option>
+                <option>Aprendizaje</option>
+              </select>
+            </div>
+            <div>
+              <label>Fecha</label>
+              <input type="date" id="rec-date" />
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <label>Notas (opcional)</label>
+            <textarea id="rec-notes" placeholder="Detalles breves que te ayuden a completar la tarea"></textarea>
+          </div>
+          <div style="margin-top:12px">
+            <button class="btn secondary" type="submit">Agregar recordatorio</button>
+            <button class="btn warning" type="button" onclick="clearAllReminders()">Limpiar todos</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="grid grid-3" style="margin-top:16px" id="recordatoriosList"></div>
+    </section>
+
+    <!-- Motivación: múltiples apartados -->
+    <section id="motivacion">
+      <h2>Mensajes motivacionales</h2>
+      <p class="lead">Pequeños impulsos positivos para mantener claridad, constancia y energía a lo largo del día.</p>
+
+      <div class="grid grid-2">
+        <!-- Afirmaciones dinámicas -->
+        <div class="affirmation">
+          <h3>Afirmaciones del día</h3>
+          <p id="afirmacion">"Hoy avanzo con calma y propósito."</p>
+          <div style="margin-top:8px">
+            <button class="btn" onclick="nuevaAfirmacion()">Ver otra afirmación</button>
+          </div>
+        </div>
+
+        <!-- Carrusel de imágenes con frase -->
+        <div class="carousel" aria-label="Imágenes inspiradoras">
+          <img src="https://picsum.photos/900/600?random=21" alt="Montañas con amanecer" class="active" />
+          <img src="https://picsum.photos/900/600?random=22" alt="Bosque con luz suave" />
+          <img src="https://picsum.photos/900/600?random=23" alt="Costa tranquila al atardecer" />
+          <div class="overlay" id="overlayQuote">"La constancia convierte lo difícil en alcanzable."</div>
+        </div>
+      </div>
+
+      <!-- Tips de productividad por categorías -->
+      <div class="grid grid-3" style="margin-top:16px">
+        <div class="tips">
+          <h3>Enfoque</h3>
+          <ul>
+            <li>Inicia con la tarea clave antes de abrir correo.</li>
+            <li>Usa bloques de 25-40 min con 5 min de pausa.</li>
+            <li>Apaga notificaciones durante tu bloque foco.</li>
+          </ul>
+        </div>
+        <div class="tips">
+          <h3>Energía</h3>
+          <ul>
+            <li>Agua a mano; un vaso cada hora.</li>
+            <li>2-3 minutos de estiramiento cada bloque.</li>
+            <li>Snacks ligeros: fruta, yogur, frutos secos.</li>
+          </ul>
+        </div>
+        <div class="tips">
+          <h3>Comunicación</h3>
+          <ul>
+            <li>Define objetivo y duración de cada reunión.</li>
+            <li>Resúmenes claros: acuerdos y responsables.</li>
+            <li>Mensajes concisos y empáticos.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Micro hábitos -->
+      <div class="micro-habits" style="margin-top:16px">
+        <h3>Micro hábitos que suman</h3>
+        <div class="row">
+          <label><input type="checkbox" /> Preparé mi lista de 3 prioridades.</label>
+          <label><input type="checkbox" /> Realicé una pausa consciente de 3 min.</label>
+          <label><input type="checkbox" /> Felicité a alguien por su aporte.</label>
+          <label><input type="checkbox" /> Ordené mi espacio 2 minutos.</label>
+        </div>
+      </div>
+
+      <!-- Ejercicio de respiración guiada -->
+      <div class="card" style="margin-top:16px">
+        <h3>Respiración 4-4-4</h3>
+        <div class="breath">
+          <div class="circle" aria-hidden="true"></div>
+          <div>
+            <p>Inhala 4 segundos · Sostén 4 · Exhala 4. Repite 3-5 ciclos para claridad y calma.</p>
+            <button class="btn" onclick="breathingGuide()">Iniciar guía breve</button>
+            <p id="breathGuide" style="margin-top:8px;color:#1a237e"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prompts de gratitud -->
+      <div class="card" style="margin-top:16px; background:#fff6e6">
+        <h3>Gratitud instantánea</h3>
+        <p id="gratitud">"Piensa en una persona que facilitó tu trabajo hoy: ¿qué hizo?"</p>
+        <button class="btn warning" onclick="nuevoPromptGratitud()">Otro prompt</button>
+      </div>
+    </section>
+
+    <!-- Tips y recursos visuales -->
+    <section id="recursos">
+      <h2>Tips y recursos visuales</h2>
+      <p class="lead">Ideas rápidas que puedes aplicar hoy mismo para rendir más sin sacrificar bienestar.</p>
+
+      <div class="grid grid-3">
+        <div class="card">
+          <img src="https://picsum.photos/900/600?random=31" alt="Mesa de trabajo ordenada y luminosa" style="border-radius:12px; height:160px; width:100%; object-fit:cover" />
+          <h3>Regla del 2-Min</h3>
+          <p>Si una tarea toma menos de 2 minutos, hazla ahora. Evita acumulación y libera foco.</p>
+        </div>
+        <div class="card">
+          <img src="https://picsum.photos/900/600?random=32" alt="Persona tomando agua y respirando" style="border-radius:12px; height:160px; width:100%; object-fit:cover" />
+          <h3>Pausa de energía</h3>
+          <p>Antes de una reunión importante: agua, respiración 4-4-4 y define tu intención en una frase.</p>
+        </div>
+        <div class="card">
+          <img src="https://picsum.photos/900/600?random=33" alt="Calendario y notas de colores" style="border-radius:12px; height:160px; width:100%; object-fit:cover" />
+          <h3>Bloques temáticos</h3>
+          <p>Agrupa tareas similares en un bloque (correo, llamadas, diseño) para reducir cambios de contexto.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:16px">
+        <div class="card">
+          <h3>Checklist de preparación</h3>
+          <ul>
+            <li>Objetivo del día definido.</li>
+            <li>Materiales y accesos listos.</li>
+            <li>Agenda con bloques de foco.</li>
+            <li>Pausas programadas.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Mini guión para reuniones</h3>
+          <ol>
+            <li>Propósito en una frase.</li>
+            <li>Tiempo estimado y límites.</li>
+            <li>2-3 puntos clave.</li>
+            <li>Acciones y responsables.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Proyecto académico · Metodología descriptiva no experimental · Grupo piloto
+    </footer>
+  </div>
+
+  <script>
+    // Utilidad: scroll suave
+    function scrollToId(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Encuestas: solo mensaje de agradecimiento, sin mostrar respuestas ni estadísticas
+    function encuestaGracias(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"], .btn');
+      if (btn) {
+        const original = btn.textContent;
+        btn.textContent = "¡Gracias por participar!";
+        btn.disabled = true;
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.disabled = false;
+          e.target.reset();
+        }, 1600);
+      }
+      return false;
+    }
+
+    // Recordatorios locales
+    const formRec = document.getElementById('recordatorioForm');
+    const listRec = document.getElementById('recordatoriosList');
+
+    function getReminders() {
+      try { return JSON.parse(localStorage.getItem('reminders') || '[]'); }
+      catch { return []; }
+    }
+    function setReminders(arr) {
+      localStorage.setItem('reminders', JSON.stringify(arr));
+    }
+    function renderReminders() {
+      const arr = getReminders();
+      listRec.innerHTML = '';
+      if (arr.length === 0) {
+        listRec.innerHTML = '<div class="card" style="grid-column: 1 / -1; text-align:center; color:#607d8b">Aún no hay recordatorios. Agrega el primero arriba.</div>';
+        return;
+      }
+      arr.forEach((r, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="row" style="align-items:center">
+            <div style="flex:1">
+              <h4 style="margin:0">${escapeHtml(r.title || 'Sin título')}</h4>
+              <p style="margin:4px 0; color:#607d8b">${escapeHtml(r.notes || '')}</p>
+              <div style="margin-top:6px">
+                <span class="tag ${tagClass(r.cat)}">${escapeHtml(r.cat || 'General')}</span>
+                ${r.date ? `<span class="tag blue" style="margin-left:6px">Fecha: ${escapeHtml(r.date)}</span>` : '' }
+              </div>
+            </div>
+            <div style="display:flex; gap:8px">
+              <button class="btn secondary" onclick="toggleDone(${idx})">${r.done ? 'Reabrir' : 'Completar'}</button>
+              <button class="btn warning" onclick="deleteReminder(${idx})">Eliminar</button>
+            </div>
+          </div>
+        `;
+        if (r.done) card.style.opacity = '0.7';
+        listRec.appendChild(card);
+      });
+    }
+    function tagClass(cat) {
+      if (!cat) return 'green';
+      const c = cat.toLowerCase();
+      if (c.includes('comun')) return 'blue';
+      if (c.includes('oper')) return 'green';
+      if (c.includes('person')) return 'gold';
+      return 'green';
+    }
+    function escapeHtml(s) {
+      return (s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+    }
+
+    formRec.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('rec-title').value.trim();
+      const cat = document.getElementById('rec-cat').value;
+      const date = document.getElementById('rec-date').value;
+      const notes = document.getElementById('rec-notes').value.trim();
+      if (!title) {
+        alert('Por favor, escribe un título para tu recordatorio.');
+        return;
+      }
+      const arr = getReminders();
+      arr.push({ title, cat, date, notes, done: false });
+      setReminders(arr);
+      e.target.reset();
+      renderReminders();
+    });
+
+    function toggleDone(idx) {
+      const arr = getReminders();
+      if (arr[idx]) {
+        arr[idx].done = !arr[idx].done;
+        setReminders(arr);
+        renderReminders();
+      }
+    }
+    function deleteReminder(idx) {
+      const arr = getReminders();
+      arr.splice(idx, 1);
+      setReminders(arr);
+      renderReminders();
+    }
+    function clearAllReminders() {
+      if (confirm('¿Deseas borrar todos los recordatorios?')) {
+        localStorage.removeItem('reminders');
+        renderReminders();
+      }
+    }
+
+    // Afirmaciones dinámicas
+    const afirmaciones = [
+      "Hoy avanzo con calma y propósito.",
+      "Mi constancia crea resultados que me acercan a mis metas.",
+      "Elijo enfocarme en lo que suma y suelto lo que distrae.",
+      "Confío en mi capacidad para resolver con claridad.",
+      "Cada pequeño paso cuenta y celebro mi progreso.",
+      "La energía con la que trabajo inspira a otros.",
+      "Mi comunicación es clara, breve y empática.",
+      "Estoy presente y atento a lo que importa hoy."
+    ];
+    function nuevaAfirmacion() {
+      const idx = Math.floor(Math.random() * afirmaciones.length);
+      document.getElementById('afirmacion').textContent = `"${afirmaciones[idx]}"`;
+    }
+
+    // Carrusel simple
+    const carouselImages = document.querySelectorAll('.carousel img');
+    const overlayQuote = document.getElementById('overlayQuote');
+    const quotes = [
+      "La constancia convierte lo difícil en alcanzable.",
+      "Respira, organiza y actúa: claridad antes que velocidad.",
+      "Tu trabajo tiene impacto; hazlo con intención.",
+      "Pequeñas mejoras diarias crean grandes cambios."
+    ];
+    let current = 0;
+    setInterval(() => {
+      carouselImages[current].classList.remove('active');
+      current = (current + 1) % carouselImages.length;
+      carouselImages[current].classList.add('active');
+      overlayQuote.textContent = `"${quotes[current % quotes.length]}"`;
+    }, 4000);
+
+    // Respiración guiada
+    function breathingGuide() {
+      const guide = document.getElementById('breathGuide');
+      guide.textContent = "Inhala (4)…";
+      setTimeout(() => { guide.textContent = "Sostén (4)…"; }, 4000);
+      setTimeout(() => { guide.textContent = "Exhala (4)…"; }, 8000);
+      setTimeout(() => { guide.textContent = "Repite 2-4 ciclos. ✔"; }, 12000);
+    }
+
+    // Prompts de gratitud
+    const prompts = [
+      "Piensa en una persona que facilitó tu trabajo hoy: ¿qué hizo?",
+      "Recuerda un detalle que te dio tranquilidad: ¿cómo puedes repetirlo mañana?",
+      "¿Qué aprendizaje de hoy te acercó a tu meta?",
+      "¿Qué tarea pequeña completaste que te dio impulso?"
+    ];
+    function nuevoPromptGratitud() {
+      const idx = Math.floor(Math.random() * prompts.length);
+      document.getElementById('gratitud').textContent = `"${prompts[idx]}"`;
+    }
+
+    // Inicialización
+    renderReminders();
+    // Rotar afirmación al cargar
+    nuevaAfirmacion();
+  </script>
+</body>
+</html>
